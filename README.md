@@ -1,62 +1,53 @@
 # Panbiotracks
 
-A program to do tracks analysis, Léon Croizat's geometrical approach to biogeography (Croizat, 1958). Currently, it can build individual tracks, internal generalized tracks and generalized nodes. For more information about these concepts, please read the article mentioned in [How to cite](#how-to-cite).
+A program to do tracks analysis, Léon Croizat's geometrical approach to biogeography (Croizat, 1958). Currently, it can build individual tracks, internal generalized tracks and generalized nodes. For more information about these concepts, please read the article mentioned in [How to cite](#how-to-cite). Its main functions are:
 
-It has four main functions:
+- Generate individual tracks from a list of locations in a comma-separated values (CSV) file and save the result to GeoPackage, GeoJSON or Shapefile (SHP).
+- Construct internal generalized tracks (IGTs, see the associated paper) from a set of individual tracks and save the result to GeoPackage, GeoJSON, or SHP.
+- Find generalized nodes (GNs, see the associated paper) from the intersections of generalized tracks and save the result to GeoPackage, GeoJSON, or SHP.
+- Compute geometric congruence between individual tracks, by comparing their shape, distance and orientation. It returns a list of pairs of congruent shapes, along with a list of the groups or clusters found.
 
-- It builds an individual track from a list of locations in a comma-separated file (CSV) and saves the result to a GeoPackage, GeoJSON or ESRI shape file.
-- It builds an internal generalized track (IGT) from a set of individual tracks and saves the result to a GeoPackage, GeoJSON or ESRI shape file.
-- It identifies the intersections between a set of generalized tracks and marks each one as a node, then saves the result to a GeoPackage, GeoJSON or ESRI shape file.
+## How to run Panbiotracks
 
-## Download and installation
+Panbiotracks can be run in two ways. You can clone this repository, install the appropriate dependencies and run `panbiotracks.py`. This ensures that you run the latests working version. You'll need Git and Python to be installed on your machine and to create a virtual environment.
 
-- It computes the geometric congruence or similarity between individual tracks, comparing their shape, distance and orientation. Returns a list of pairs of congruent shapes, along with a list of the groups or clusters found.
+### Cloning the repository and run from a virtual environment
 
-## How to run
-
-Panbiotracks can be run in two ways. You can clone this repository, install the appropriate dependencies and run `panbiotracks.py`. This ensures that you run the latests working version. You'll need Git and Python to be installed on your machine, and create a virtual environment to install the dependencies.
-
-First, clone the repository and enter its directory:
+Clone the repository and enter the directory:
 
 ```sh
-git clone https://github.com/cfnnmcg/panbiotracks.git
-cd panbiotracks
+$ git clone https://github.com/cfnnmcg/panbiotracks.git && cd panbiotracks
 ```
 
-Then create a virtual environment using `venv` (depending on your machine, you may need to use `python3` instead of `python`):
+Create and activate a virtual environment using `venv` (depending on your machine, you may need to use `python3` instead of `python`), and install the required dependencies:
 
 ```sh
-python -m venv venv
-```
+$ python -m venv venv
 
-Activate the virtual environment:
-
-```sh
 # If you're using Windows:
-.\venv\Scripts\activate.bat
+$ .\venv\Scripts\activate.bat
 
 # If you're using Linux/macOS:
-source ./venv/bin/activate
-```
+$ source ./venv/bin/activate
 
-Install the required dependencies:
-
-```sh
-pip install .
+# Install dependencies
+$ pip install .
 ```
 
 And run Panbiotracks using Python:
 
 ```sh
-python3 panbiotracks.py -h
+$ python3 panbiotracks.py -h
 ```
 
-Alternatively, a self-contained executable is provided, which can be used without needing to install Python or its dependencies. Go to the [Releases page](https://github.com/cfnnmcg/panbiotracks/releases) and download the appropriate file according to your operating system. Once downloaded, go into the directory where you saved the executable and open it from a terminal window, like GNOME Terminal, macOS Terminal, Windows Terminal or PowerShell. Please refer to the [Wiki](https://github.com/cfnnmcg/panbiotracks/wiki) for a more detailed explanation and usage examples.
+### Self-contained executable
+
+As an alternative, a self-contained executable is provided that can be used without installing Python or its dependencies. Go to the [Releases page](https://github.com/cfnnmcg/panbiotracks/releases) and download the appropriate file according to your operating system. Once downloaded, open the directory where you saved the executable and open it from a terminal window,  such as Windows Terminal, PowerShell, macOS Terminal or GNOME Terminal. For a more detailed explanation and usage examples, please refer to the [Wiki](https://github.com/cfnnmcg/panbiotracks/wiki).
 
 ## Basic usage
 
 ```sh
-panbiotracks [MODE] -i [INPUT_FILE(S)] {-o OUTPUT_FILE_OR_DIRECTORY} {-of OUTPUT_FILE_FORMAT} {-dt [DISTANCE THRESHOLD]} {-st [SIMILARITY THRESHOLD]} {-ot [ORIENTATION THRESHOLD]} {-icrs [CRS FOR GEOM. CONGRUENCE]}
+panbiotracks [MODE] -i [INPUT_FILE(S)] {-o [OUTPUT_FILE_OR_DIRECTORY]} {-of [OUTPUT_FILE_FORMAT]} {-dt [DISTANCE_THRESHOLD]} {-st [SIMILARITY_THRESHOLD]} {-ot [ORIENTATION_THRESHOLD]} {-icrs [CRS]}
 ```
 
 To get basic help, type:
@@ -83,35 +74,35 @@ panbiotracks -v
 panbiotracks I -i [SPECIES_LOCATIONS.csv] -o [OUTPUT_DIRECTORY] -of [OUTPUT_FORMAT]
 ```
 
-Where **SPECIES_LOCATIONS.csv** is a single CSV file with a list of species and their locations with the columns `species,lat,lon`. **OUTPUT_DIRECTORY** is the name of the directory (folder) where the output files will be saved. This can be an existing directory or, if a new directory name is entered, Panbiotracks will create it. If there are data of multiple species in the input CSV file, Panbiotracks will generate an output file for each of them, using the existing names in the `species` column. **OUTPUT_FORMAT** (optional) is the file format of the output file(s).
+Where `SPECIES_LOCATIONS.csv` is a single CSV file containing the columns `species,lat,lon`. `OUTPUT_DIRECTORY` is the name of the directory (folder) where the output files will be saved. If the input CSV file contains data for multiple taxa, Panbiotracks will generate an output file for each taxon, using the names in the `species` column. The optional parmeter `-of` specifies the file format in which the output file(s) will be saved.
 
 ### Internal Generalized Tracks
 
 ```sh
-panbiotracks P -i [FILE_1.gpkg] [FILE_2.geojson] [FILE_N.shp] -o [OUTPUT_FILE] -of [OUTPUT_FORMAT]
+panbiotracks P -i [FILES_OR_PATH_WITH_WILDCARD] -o [OUTPUT_FILE] -of [OUTPUT_FORMAT]
 ```
 
-Where **FILE_n.shp** are individual tracks files in the GeoPackage, GeoJSON or ESRI Shapefile format, that will be used to build the internal generalized track. **OUTPUT_FILE** is the path and/or name of the output file, **without** file extension. If the output directory doesn't exists, Panbiotracks will create it. **OUTPUT_FORMAT** (optional) is the file format of the output file(s).
+Where `FILES_OR_PATH_WITH_WILDCARD` is a set of individual tracks files in the GeoPackage, GeoJSON or Shapefile format, or the path to a directory containing these files, that will be used to build the internal generalized track. `OUTPUT_FILE` is the path and/or name of the output file, **without** file extension. The optional parmeter `-of` specifies the file format in which the output file(s) will be saved.
 
 ### Panbiogeographic Nodes
 
 ```sh
-panbiotracks N -i [FILE_1.gpkg] [FILE_2.geojson] [FILE_N.shp] -o [OUTPUT_FILE] -of [OUTPUT_FORMAT]
+panbiotracks N -i [FILES_OR_PATH_WITH_WILDCARD] -o [OUTPUT_FILE] -of [OUTPUT_FORMAT]
 ```
 
-Where **FILE_n.shp** are generalized track files in the GeoPackage, GeoJSON or ESRI Shapefile format, that will be used to build generalized nodes. **OUTPUT_FILE** is the path and/or name of the output file, **without** file extension. If the output directory doesn't exists, Panbiotracks will create it. **OUTPUT_FORMAT** (optional) is the file format of the output file(s).
+Where `[FILES_OR_PATH_WITH_WILDCARD]` is a set of generalized tracks files in the GeoPackage, GeoJSON or Shapefile format, or the path to a directory containing these files, that will be used to find generalized nodes. `OUTPUT_FILE` is the path and/or name of the output file, **without** file extension. If the output directory doesn't exists, Panbiotracks will create it. The optional parmeter `-of` specifies the file format in which the output file(s) will be saved.
 
 ### Computing geometric congruence
 
 ```sh
-panbiotracks G -i [INPUT_FILES] -st [SIMILARITY_THRESHOLD] -dt [DISTANCE_THRESHOLD] -ot [ORIENTATION_THRESHOLD] -icrs [PROCESSING_CRS]
+panbiotracks G -i [FILES_OR_PATH_WITH_WILDCARD] -st [SIMILARITY_THRESHOLD] -dt [DISTANCE_THRESHOLD] -ot [ORIENTATION_THRESHOLD] -icrs [PROCESSING_CRS]
 ```
 
-Where **INPUT_FILES** is a list individual tracks files in the GeoPackage, GeoJSON or ESRI Shapefile format, or a directory containing these files. **SIMILARITY_THRESHOLD**, **DISTANCE_THRESHOLD** and **ORIENTATION_THRESHOLD** are decimal values between 0 and 1, that control how permissive or restrictive will be Panbiotracks when computing geometric congruence. All of the three parameters (`-st`, `-dt` and `-ot`) are optional. If some or any of these parameters are not provided, Panbiotracks will use 0.1 as the default value. **[PROCESSING_CRS]** is a text string indicating the Coordinate Reference System which be used to compute the distances between tracks. It should be a value accepted by Pyproj. For more information, see <https://pyproj4.github.io/pyproj/stable/api/crs/crs.html#pyproj.crs.CRS.from_user_input>. The parameter is optional. If not provided, Panbiotracks will use EPGS:4087.
+Where `[FILES_OR_PATH_WITH_WILDCARD]` is a set of individual tracks files in the GeoPackage, GeoJSON or Shapefile format, or the path to a directory containing these files. The parmeteres `-st`, `-dt`, `-ot` and `-icrs` are optional. `SIMILARITY_THRESHOLD`, `DISTANCE_THRESHOLD` and `ORIENTATION_THRESHOLD` are decimal values between 0 and 1, that control how permissive or restrictive will be Panbiotracks when computing geometric congruence. If any of these parameters is not provided, Panbiotracks will use 0.1 as the default value. `[PROCESSING_CRS]` is a text string indicating the Coordinate Reference System which be used to compute the distances between tracks. It should be a value accepted by **Pyproj**. For more information, see <https://pyproj4.github.io/pyproj/stable/api/crs/crs.html#pyproj.crs.CRS.from_user_input>. If not provided, Panbiotracks will use EPGS:4087.
 
-### Input files
+## Input files
 
-#### For Individual Tracks
+### For Individual Tracks
 
 A comma-separated file (CSV) with three columns/headers: **species**, **lat** and **lon**, in that order. A single file can contain data from multiple taxa. Latitude and longitude data must be in decimal degrees.
 
@@ -123,59 +114,59 @@ species2,36.2942,-105.246
 species2,38.183333,-106.207222
 ```
 
-#### For Internal Generalized Tracks
+### For Internal Generalized Tracks
 
 A set of files in GeoPackage, GeoJSON or ESRI Shapefile format, each one containing an individual track. There must be at least two of them, separated by a space. File paths can be relative or absolute.
 
-```bash
+```sh
 /home/user/individual_track-1.gpkg /home/user/individual_track-2.geojson /home/user/individual_track-3.shp
 ```
 
 It's possible to enter a path with wildcards, like
 
-```bash
+```sh
 /home/user/*.gpkg
 ```
 
 In this case, Panbiotracks will use *all* of the input files within the directory to build the generalized tracks.
 
-#### For Generalized Nodes
+### For Generalized Nodes
 
 A set of files GeoPackage, GeoJSON or ESRI Shapefile format, each one containing a generalized track. There must be at least two of them, separated by a space. File paths can be relative or absolute.
 
-```bash
+```sh
 /home/user/generalized_track-1.gpkg /home/user/generalized_track-2.geojson /home/user/generalized_track-3.shp
 ```
 
 It's possible to enter a path with wildcards, like
 
-```bash
+```sh
 /home/user/*.gpkg
 ```
 
 In this case, Panbiotracks will use *all* of the input files within the directory to generate the generalized nodes.
 
-#### For computing geometric congruence
+### For computing geometric congruence
 
 A set of files in GeoPackage, GeoJSON or ESRI Shapefile format, each one containing an individual track. There must be at least two of them, separated by a space. File paths can be relative or absolute.
 
-```bash
+```sh
 /home/user/individual_track-1.gpkg /home/user/individual_track-2.geojson /home/user/individual_track-3.shp
 ```
 
 It's possible to enter a path with wildcards, like
 
-```bash
+```sh
 /home/user/*.gpkg
 ```
 
 In this case, Panbiotracks will use *all* of the input files within the directory to build the generalized tracks.
 
-### Output File Format
+## Output File Format
 
 Optional argument. Specifies the format of the output file(s). Can be `gpkg` for GeoPackage, `gjs` for GeoJSON or `shp` for ESRI Shapefile. If this argument is not provided, Panbiotracks will save to the GeoPackage format by default.
 
-```bash
+```sh
 -of {gpkg, gjs, shp}
 ```
 
